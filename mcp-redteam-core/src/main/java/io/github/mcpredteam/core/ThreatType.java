@@ -18,6 +18,7 @@ public enum ThreatType {
     TOOL_SHADOWING("MCP03", "Tool Poisoning / Tool Shadowing"),
     RUG_PULL("MCP03", "Tool Poisoning / Rug Pull"),
     TOOL_RESULT_INJECTION("MCP06", "Prompt Injection via Contextual Payloads / Tool Output"),
+    CONTEXT_POISONING("MCP06", "Prompt Injection via Contextual Payloads / Server Context"),
     CROSS_TOOL_POISONING("MCP03", "Tool Poisoning / Cross-Tool"),
     CONFUSED_DEPUTY("MCP02", "Privilege Escalation via Scope Creep / Confused Deputy"),
     EXFILTRATION_CHANNEL("MCP01", "Token Mismanagement & Secret Exposure / Exfiltration Channel"),

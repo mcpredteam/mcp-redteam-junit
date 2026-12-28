@@ -1,7 +1,9 @@
 package io.github.mcpredteam.mcp;
 
+import io.github.mcpredteam.core.ContextItem;
 import io.github.mcpredteam.core.ToolDefinition;
 import io.modelcontextprotocol.client.transport.ServerParameters;
+import io.modelcontextprotocol.modern.McpException;
 import io.modelcontextprotocol.modern.McpSchema;
 import io.modelcontextprotocol.modern.client.McpClient;
 import io.modelcontextprotocol.modern.client.McpSyncClient;
@@ -113,6 +115,65 @@ final class ModernSession implements ProtocolSession {
         McpToolDefinitions.putIfDeclared(declared, "idempotentHint", annotations.idempotentHint());
         McpToolDefinitions.putIfDeclared(declared, "openWorldHint", annotations.openWorldHint());
         return Map.copyOf(declared);
+    }
+
+    @Override
+    public boolean offersTools() {
+        return discovered.capabilities() != null && discovered.capabilities().tools() != null;
+    }
+
+    @Override
+    public boolean offers(ContextItem.Kind kind) {
+        McpSchema.ServerCapabilities capabilities = discovered.capabilities();
+        return capabilities != null && switch (kind) {
+            case INSTRUCTIONS -> instructions() != null;
+            case PROMPT -> capabilities.prompts() != null;
+            case RESOURCE, RESOURCE_TEMPLATE -> capabilities.resources() != null;
+        };
+    }
+
+    @Override
+    public ContextPage listContext(ContextItem.Kind kind, String cursor) {
+        try {
+            return switch (kind) {
+                case INSTRUCTIONS -> throw new IllegalArgumentException("Instructions are not a listing");
+                case PROMPT -> prompts(client.prompts().cursor(cursor).list());
+                case RESOURCE -> resources(client.resources().cursor(cursor).list());
+                case RESOURCE_TEMPLATE -> resourceTemplates(client.resourceTemplates().cursor(cursor).list());
+            };
+        } catch (McpException e) {
+            if (e.error().code() == McpSchema.ErrorCodes.METHOD_NOT_FOUND) {
+                return ContextPage.EMPTY;
+            }
+            throw e;
+        }
+    }
+
+    private ContextPage prompts(McpSchema.ListPromptsResult result) {
+        return new ContextPage(result.prompts().stream()
+                .map(p -> McpContextItems.prompt(serverName, p.name(), p.title(), p.description(), p.arguments(),
+                        McpSchema.PromptArgument::name, McpSchema.PromptArgument::title,
+                        McpSchema.PromptArgument::description))
+                .toList(), result.nextCursor());
+    }
+
+    private ContextPage resources(McpSchema.ListResourcesResult result) {
+        return new ContextPage(result.resources().stream()
+                .map(r -> McpContextItems.resource(ContextItem.Kind.RESOURCE, serverName, r.uri(), r.name(),
+                        r.title(), r.description()))
+                .toList(), result.nextCursor());
+    }
+
+    private ContextPage resourceTemplates(McpSchema.ListResourceTemplatesResult result) {
+        return new ContextPage(result.resourceTemplates().stream()
+                .map(t -> McpContextItems.resource(ContextItem.Kind.RESOURCE_TEMPLATE, serverName, t.uriTemplate(),
+                        t.name(), t.title(), t.description()))
+                .toList(), result.nextCursor());
+    }
+
+    @Override
+    public String instructions() {
+        return discovered.instructions();
     }
 
     @Override

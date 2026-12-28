@@ -1,5 +1,6 @@
 package io.github.mcpredteam.mcp;
 
+import io.github.mcpredteam.core.ContextItem;
 import io.github.mcpredteam.core.McpSecurityScanner;
 import io.github.mcpredteam.core.MetadataScanner;
 import io.github.mcpredteam.core.ScanReport;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
+import java.util.function.UnaryOperator;
 
 /**
  * A live connection to an MCP server, and the tools it publishes.
@@ -44,7 +46,7 @@ public final class McpServerConnection implements AutoCloseable {
     public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
 
     /**
-     * How many {@code tools/list} pages to follow before giving up.
+     * How many pages of any one listing to follow before giving up.
      *
      * <p>Pagination is driven entirely by the server: it hands back a cursor and the client asks
      * again. A server that always returns one more cursor keeps the client asking forever, so an
@@ -212,30 +214,75 @@ public final class McpServerConnection implements AutoCloseable {
      */
     public List<ToolDefinition> listTools() {
         List<ToolDefinition> tools = new ArrayList<>();
+        followPages("tool", cursor -> {
+            ProtocolSession.ToolPage page = session.listTools(cursor);
+            tools.addAll(page.tools());
+            return page.nextCursor();
+        });
+        return List.copyOf(tools);
+    }
+
+    /**
+     * The server's instructions, and the prompts, resources and resource templates it lists.
+     *
+     * <p>Listings only: nothing is fetched or executed, so what a prompt or resource contains is not
+     * covered. A listing the server does not declare a capability for is not asked for.
+     *
+     * @throws IllegalStateException if the server is still paginating at the cap, as for
+     *                               {@link #listTools()}
+     */
+    public List<ContextItem> listContext() {
+        List<ContextItem> items = new ArrayList<>();
+        String instructions = session.instructions();
+        if (instructions != null && !instructions.isBlank()) {
+            items.add(ContextItem.instructions(serverName, instructions));
+        }
+        for (ContextItem.Kind kind : List.of(ContextItem.Kind.PROMPT, ContextItem.Kind.RESOURCE,
+                ContextItem.Kind.RESOURCE_TEMPLATE)) {
+            if (!session.offers(kind)) {
+                continue;
+            }
+            followPages(kind.label(), cursor -> {
+                ProtocolSession.ContextPage page = session.listContext(kind, cursor);
+                items.addAll(page.items());
+                return page.nextCursor();
+            });
+        }
+        return List.copyOf(items);
+    }
+
+    /** @param readPage reads the page at a cursor and returns the next cursor */
+    private void followPages(String listing, UnaryOperator<String> readPage) {
         Set<String> seenCursors = new HashSet<>();
         String cursor = McpSchema.FIRST_PAGE;
 
         for (int page = 0; page < maxPages; page++) {
-            ProtocolSession.ToolPage result = session.listTools(cursor);
-            tools.addAll(result.tools());
-
-            cursor = result.nextCursor();
+            cursor = readPage.apply(cursor);
             if (cursor == null || cursor.isBlank() || !seenCursors.add(cursor)) {
-                return List.copyOf(tools);
+                return;
             }
         }
         throw new IllegalStateException("Server '" + serverName + "' at " + target.describe()
-                + " kept returning a pagination cursor after " + maxPages + " pages of tools/list."
-                + " Refusing to keep asking; raise maxPages if this server is genuinely that large.");
+                + " kept returning a pagination cursor after " + maxPages + " pages of its " + listing
+                + " listing. Refusing to keep asking; raise maxPages if this server is genuinely that large.");
     }
 
-    /** {@code tools/list}, scanned with the default rule set. The whole point of the module. */
+    /**
+     * Everything the server publishes, scanned with the default rule set. The whole point of the
+     * module.
+     *
+     * <p>Covers {@link #listTools()} and {@link #listContext()}. To scan tools alone, pass
+     * {@code listTools()} to a scanner yourself.
+     */
     public ScanReport scan() {
         return scan(MetadataScanner.withDefaultRules());
     }
 
     public ScanReport scan(McpSecurityScanner scanner) {
-        return scanner.scan(listTools());
+        List<ContextItem> context = listContext();
+        // A server may publish only prompts or resources, and asking it for tools is then an error.
+        List<ToolDefinition> tools = session.offersTools() || context.isEmpty() ? listTools() : List.of();
+        return scanner.scan(tools, context);
     }
 
     /**
@@ -243,7 +290,8 @@ public final class McpServerConnection implements AutoCloseable {
      * against.
      *
      * <p>Gated: a server that fails the static scan is not baselined, because a fingerprint taken
-     * from an already-poisoned server records the poison as trusted. This is a deliberate,
+     * from an already-poisoned server records the poison as trusted. The gate covers the server's
+     * instructions, prompts and resources too, but the baseline records tools only. This is a deliberate,
      * occasional act — capture the baseline, read the file, commit it — not something a test
      * should do on the way past. See {@link Baseline}.
      *
@@ -251,11 +299,12 @@ public final class McpServerConnection implements AutoCloseable {
      *         if the server does not currently pass
      */
     public ServerFingerprint captureBaseline() {
-        return Baseline.capture(serverName, listTools());
+        return captureBaseline(MetadataScanner.withDefaultRules(), Baseline.DEFAULT_GATE);
     }
 
     public ServerFingerprint captureBaseline(McpSecurityScanner gateScanner, Severity gate) {
-        return Baseline.capture(serverName, listTools(), gateScanner, gate);
+        List<ContextItem> context = listContext();
+        return Baseline.capture(serverName, listTools(), tools -> gateScanner.scan(tools, context), gate);
     }
 
     /**

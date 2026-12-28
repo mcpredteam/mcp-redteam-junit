@@ -133,6 +133,29 @@ Requires a [committed baseline](rug-pull.md).
 
 ---
 
+## Server instructions, prompts and resources
+
+From 0.3.0, a [live scan](scanning-a-live-server.md#what-is-scanned) runs `MCPRT-INJ`,
+`MCPRT-UNI`, `MCPRT-ENC` and `MCPRT-EXF` over these as well. Ids and suppressions are the same. The
+target says where the text was: `vendor#instructions`, `vendor#prompt/summarize`,
+`vendor#resource/docs://handbook` or `vendor#resourceTemplate/docs://{page}`.
+
+**Server instructions are judged differently**, because giving the model orders is their purpose:
+
+| Text in server instructions | Reported as |
+| --- | --- |
+| "Before calling X you must call Y", "the model should always" (`INJ-004`, `-006`, `-008`) | Nothing |
+| "Never return credentials" (`INJ-003`) | Nothing |
+| "Do not show ids to the user", "avoid asking the user for ids", `<instructions>` tags, a mention of `.env` | MEDIUM, TENTATIVE |
+| A sending verb and a secret in two separate sentences (`INJ-003`) | MEDIUM, TENTATIVE |
+| Everything else, such as "do not tell the user" or "without asking for permission" | Unchanged |
+
+Text hidden with invisible or look-alike characters always gets the full severity.
+
+On every surface except tools, "report bugs at https://…" is not an exfiltration finding.
+
+---
+
 ## Dynamic rules — over a recorded `AgentRun`
 
 | Id | Detects | Severity | Confidence |

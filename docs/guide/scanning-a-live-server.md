@@ -40,6 +40,29 @@ try (McpServerConnection local = McpServerConnection.connect(
 > can tell you anything about it. Scanning a stdio server is a strictly weaker safeguard than not
 > running it. For an untrusted vendor, prefer the HTTP transport or a sandbox.
 
+## What is scanned
+
+From 0.3.0, `scan()` reads more than tools. A client can put all of these in front of the model:
+
+| Surface | Read from |
+| --- | --- |
+| Tools | `tools/list` |
+| Server instructions | The `initialize` or `server/discover` response |
+| Prompts and their arguments | `prompts/list` |
+| Resources and resource templates | `resources/list`, `resources/templates/list` |
+
+**Listings only.** What a prompt or a resource contains is not fetched, so a clean scan says nothing
+about it. The client asks only for listings that the server declares.
+
+A listing that fails, or that passes the page limit, fails the scan: a partial scan must not look
+like a complete one. To scan tools alone:
+
+```java
+MetadataScanner.withDefaultRules().scan(vendor.listTools());
+```
+
+[Server instructions are judged differently](rules.md#server-instructions-prompts-and-resources).
+
 ## Which protocol is scanned
 
 From 0.3.0, both generations of MCP work. The 2026-07-28 specification removed the `initialize`
@@ -80,7 +103,8 @@ assert on it.
 | Method | Returns |
 | --- | --- |
 | `listTools()` | `List<ToolDefinition>` — the raw catalog |
-| `scan()` | `ScanReport` from the default rules |
+| `listContext()` | `List<ContextItem>` — server instructions, prompts and resources |
+| `scan()` | `ScanReport` over both, from the default rules |
 | `scan(McpSecurityScanner)` | `ScanReport` from a scanner you configured (suppressions, custom rules) |
 | `captureBaseline()` | `ServerFingerprint` — see [Catching a rug pull](rug-pull.md) |
 | `scanAgainst(ServerFingerprint)` | `ScanReport` including drift findings |
@@ -93,7 +117,8 @@ assert on it.
 McpServerConnection.connect(name, target, Duration.ofSeconds(10), 5);
 ```
 
-Defaults are `DEFAULT_TIMEOUT` (30s) and `DEFAULT_MAX_PAGES` (20).
+Defaults are `DEFAULT_TIMEOUT` (30s) and `DEFAULT_MAX_PAGES` (20). The limit applies to each listing.
+Raise it for a server that lists very many resources.
 
 **The page limit is a safety control, not tuning.** The MCP SDK's no-argument `listTools()` follows
 the whole cursor chain internally, so a server that keeps returning a next-cursor will expand it

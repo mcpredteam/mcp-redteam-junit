@@ -195,6 +195,9 @@ Over a recorded agent run: `MCPRT-HIJ` (called a forbidden tool), `MCPRT-LEAK` (
 reached a tool argument or the output), `MCPRT-TRI` (a tool *result* carried instructions),
 `MCPRT-DEP` (confused deputy), `MCPRT-RUN` (nothing was actually tested).
 
+Over a live server, `INJ`, `UNI`, `ENC` and `EXF` also read the server's instructions and its
+prompt and resource listings, which reach the model too.
+
 Full reference with severities, confidence and rationale: **[docs/guide/rules.md](docs/guide/rules.md)**.
 
 Two design choices worth knowing:
@@ -212,7 +215,7 @@ scanner that cries wolf, and then it is not there when a real poisoned tool arri
 ## Status
 
 Honest state of the project, because a security tool that overstates its coverage is worse than
-no tool. 399 tests, green with no network beyond loopback and no API key.
+no tool. 429 tests, green with no network beyond loopback and no API key.
 
 | Capability | State |
 | --- | --- |
@@ -220,7 +223,8 @@ no tool. 399 tests, green with no network beyond loopback and no API key.
 | Canary exfiltration detection (plain, base64, hex, percent, reversed) | **Working** |
 | JUnit assertions with severity + confidence gating | **Working** |
 | MCP protocol client for scanning a live server | **Working** — stdio and Streamable HTTP; MCP 2026-07-28 (stateless) from 0.3.0 |
-| Rug-pull detection (schema fingerprint diffing) | **Working** — against a committed baseline |
+| Server instructions, prompts and resources | **Working** from 0.3.0 — listings only, not what a prompt or resource contains |
+| Rug-pull detection (schema fingerprint diffing) | **Working** — tools only, against a committed baseline |
 | Dynamic Spring AI agent-in-the-loop harness | **Working** — Spring AI 2.0, `ToolCallback` recording |
 | Tool-trust policy (the remediation half) | **Working** |
 | Multi-trial hijack *rate* measurement | **Working** — `runTrials` + `TrialReport` |
@@ -242,7 +246,7 @@ before treating it as a gate.
 | --- | --- | --- |
 | `mcp-redteam-core` | Threat model, rules, canaries, findings, reports. **Zero dependencies.** | — |
 | `mcp-redteam-junit` | JUnit 5 assertions. | JUnit engine |
-| `mcp-redteam-mcp` | Protocol client: `tools/list` over stdio or Streamable HTTP. | MCP SDK |
+| `mcp-redteam-mcp` | Protocol client: reads what a server publishes, over stdio or Streamable HTTP. | MCP SDK |
 | `mcp-redteam-spring-ai` | Agent-in-the-loop harness. | Spring AI, MCP SDK |
 
 A CLI and a LangChain4j adapter will be separate modules once there is something real to put in

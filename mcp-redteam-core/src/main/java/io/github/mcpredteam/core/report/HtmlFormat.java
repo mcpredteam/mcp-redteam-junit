@@ -58,7 +58,7 @@ final class HtmlFormat {
     static String render(ScanReport report) {
         List<Finding> findings = report.byRisk();
         Map<Severity, Long> counts = report.countsBySeverity();
-        boolean scanExecuted = report.toolsScanned() > 0;
+        boolean scanExecuted = report.examinedAnything();
 
         StringBuilder html = new StringBuilder(4096);
         html.append("<!doctype html>\n<html lang=\"en\">\n<head>\n")
@@ -93,7 +93,7 @@ final class HtmlFormat {
         // Everything volatile lives here and nowhere else, so re-scanning an unchanged server
         // moves these lines and leaves every finding below byte-identical.
         html.append("<section class=\"scan\">\n<dl>\n");
-        detail(html, "Scanned", report.toolsScanned() + " tool(s)");
+        detail(html, "Scanned", report.scope());
         detail(html, "Started", TIMESTAMP.format(report.startedAt()));
         detail(html, "Duration", String.format(Locale.ROOT, "%.3f s", report.duration().toMillis() / 1000.0));
         detail(html, "Producer", BuildInfo.NAME + " " + BuildInfo.version());
