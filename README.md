@@ -212,14 +212,14 @@ scanner that cries wolf, and then it is not there when a real poisoned tool arri
 ## Status
 
 Honest state of the project, because a security tool that overstates its coverage is worse than
-no tool. 381 tests, green with no network beyond loopback and no API key.
+no tool. 399 tests, green with no network beyond loopback and no API key.
 
 | Capability | State |
 | --- | --- |
 | Static metadata scanner (7 rule families, plus opt-in rug-pull) | **Working** |
 | Canary exfiltration detection (plain, base64, hex, percent, reversed) | **Working** |
 | JUnit assertions with severity + confidence gating | **Working** |
-| MCP protocol client for scanning a live server | **Working** — stdio and Streamable HTTP |
+| MCP protocol client for scanning a live server | **Working** — stdio and Streamable HTTP; MCP 2026-07-28 (stateless) from 0.3.0 |
 | Rug-pull detection (schema fingerprint diffing) | **Working** — against a committed baseline |
 | Dynamic Spring AI agent-in-the-loop harness | **Working** — Spring AI 2.0, `ToolCallback` recording |
 | Tool-trust policy (the remediation half) | **Working** |

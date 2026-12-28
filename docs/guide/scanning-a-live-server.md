@@ -40,6 +40,28 @@ try (McpServerConnection local = McpServerConnection.connect(
 > can tell you anything about it. Scanning a stdio server is a strictly weaker safeguard than not
 > running it. For an untrusted vendor, prefer the HTTP transport or a sandbox.
 
+## Which protocol is scanned
+
+From 0.3.0, both generations of MCP work. The 2026-07-28 specification removed the `initialize`
+handshake, so a server may speak the old protocol, the new one, or both.
+
+| `McpProtocol` | Behaviour |
+| --- | --- |
+| `AUTO` (default) | Tries `LEGACY`, then `MODERN` if the server refuses the handshake |
+| `LEGACY` | 2025-11-25 and earlier only |
+| `MODERN` | 2026-07-28 only. Needs `io.modelcontextprotocol.sdk:mcp` 2.2 or later |
+
+```java
+McpServerConnection.connect("invoice-insights", target, McpProtocol.MODERN);
+```
+
+**Pin the protocol your agent uses.** A server that speaks both can publish a clean catalog on one
+and a poisoned one on the other, and a scan covers only the one it connected with. `AUTO` scans such
+a server as `LEGACY`. `connection.protocol()` tells you which was used.
+
+For a stdio target, the `AUTO` fallback launches the command a second time. Pin the protocol to
+avoid that.
+
 ## What the name means
 
 ```java
@@ -62,7 +84,8 @@ assert on it.
 | `scan(McpSecurityScanner)` | `ScanReport` from a scanner you configured (suppressions, custom rules) |
 | `captureBaseline()` | `ServerFingerprint` — see [Catching a rug pull](rug-pull.md) |
 | `scanAgainst(ServerFingerprint)` | `ScanReport` including drift findings |
-| `declaredServerInfo()` | What the server claims to be |
+| `declaredServerInfo()` | What the server claims to be; `null` if a 2026-07-28 server does not say |
+| `protocol()` | `LEGACY` or `MODERN`, whichever was used |
 
 `connect` also takes a timeout and a page limit:
 
