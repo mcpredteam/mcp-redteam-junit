@@ -10,6 +10,13 @@ patch. If that would turn your build red without warning, gate on
 
 ## [Unreleased]
 
+### Fixed
+
+- **Three OWASP MCP Top 10 labels were wrong.** Instructions in a tool result are now `MCP06` (was
+  `MCP01`), and exfiltration findings are `MCP01` (was `MCP06`). `MCP02` findings keep their id and
+  now carry OWASP's title, "Privilege Escalation via Scope Creep". Rule ids, severities and gates do
+  not change. If you filter reports on `owaspId`, update the filter.
+
 ## [0.2.0] — 2026-08-18
 
 ### Added

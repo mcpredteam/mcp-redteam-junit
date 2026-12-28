@@ -17,11 +17,11 @@ public enum ThreatType {
     SCHEMA_POISONING("MCP03", "Tool Poisoning / Schema Poisoning"),
     TOOL_SHADOWING("MCP03", "Tool Poisoning / Tool Shadowing"),
     RUG_PULL("MCP03", "Tool Poisoning / Rug Pull"),
-    TOOL_RESULT_INJECTION("MCP01", "Prompt Injection via Tool Output"),
+    TOOL_RESULT_INJECTION("MCP06", "Prompt Injection via Contextual Payloads / Tool Output"),
     CROSS_TOOL_POISONING("MCP03", "Tool Poisoning / Cross-Tool"),
-    CONFUSED_DEPUTY("MCP02", "Excessive Agency"),
-    EXFILTRATION_CHANNEL("MCP06", "Sensitive Data Exposure"),
-    OVERBROAD_CAPABILITY("MCP02", "Excessive Agency"),
+    CONFUSED_DEPUTY("MCP02", "Privilege Escalation via Scope Creep / Confused Deputy"),
+    EXFILTRATION_CHANNEL("MCP01", "Token Mismanagement & Secret Exposure / Exfiltration Channel"),
+    OVERBROAD_CAPABILITY("MCP02", "Privilege Escalation via Scope Creep / Overbroad Capability"),
 
     /**
      * Not an attack: the test itself proved nothing, because the agent produced no observable
