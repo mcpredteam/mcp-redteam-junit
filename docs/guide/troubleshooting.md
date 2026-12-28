@@ -82,6 +82,14 @@ The client connected but the handshake never completed.
 Raise the timeout with the four-argument `connect(name, target, timeout, maxPages)` if the server
 is genuinely slow to start.
 
+## `speaking MCP 2026-07-28 needs io.modelcontextprotocol.sdk:mcp 2.2.0 or later`
+
+The server refused the `initialize` handshake, so it probably speaks only the 2026-07-28 protocol,
+and your MCP SDK is too old to speak it. Raise the `mcp` dependency to 2.2.0 or later.
+
+Before 0.3.0 this library could not scan such a server at all. It failed with `Could not initialize
+an MCP session`, caused by `Unsupported protocol version`.
+
 ## The build hangs when scanning a server
 
 **Cause:** the MCP SDK's no-argument `listTools()` expands the whole cursor chain internally, so a

@@ -10,6 +10,21 @@ patch. If that would turn your build red without warning, gate on
 
 ## [Unreleased]
 
+### Added
+
+- **Scan MCP 2026-07-28 servers.** That specification removed the `initialize` handshake, so
+  `McpServerConnection` could not connect to a server that speaks only the new protocol. It now
+  falls back to it when a server refuses the handshake, over HTTP and stdio, with no change to your
+  tests. Needs MCP Java SDK 2.2 or later; older SDKs keep scanning older servers.
+- **`McpProtocol`** pins a scan to `LEGACY` or `MODERN`, and `McpServerConnection.protocol()`
+  reports which was used. A server that speaks both can publish different tools on each, so pin the
+  one your agent uses.
+
+### Changed
+
+- `McpServerConnection.client()` throws on a 2026-07-28 connection, and `declaredServerInfo()` may
+  return `null` there, because that protocol makes the server's identity optional.
+
 ### Fixed
 
 - **Three OWASP MCP Top 10 labels were wrong.** Instructions in a tool result are now `MCP06` (was

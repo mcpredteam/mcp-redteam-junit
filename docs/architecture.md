@@ -69,8 +69,9 @@ compared nothing must not pass quietly.
 
 ### Protocol client — built
 
-`McpServerConnection` connects to a real server over stdio or Streamable HTTP, completes the
-`initialize` handshake and turns `tools/list` into `ToolDefinition`s. `connection.scan()` is the
+`McpServerConnection` connects to a real server over stdio or Streamable HTTP, and turns
+`tools/list` into `ToolDefinition`s. It speaks both the older protocol, with its `initialize`
+handshake, and the stateless 2026-07-28 one. `connection.scan()` is the
 static scan of a server nobody wrote down by hand — the point of the module.
 
 This is also the only path on which MCP tool annotations are visible. Spring AI's tool model has

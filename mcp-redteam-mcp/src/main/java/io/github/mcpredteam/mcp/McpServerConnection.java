@@ -8,21 +8,18 @@ import io.github.mcpredteam.core.ToolDefinition;
 import io.github.mcpredteam.core.fingerprint.Baseline;
 import io.github.mcpredteam.core.fingerprint.RugPullRule;
 import io.github.mcpredteam.core.fingerprint.ServerFingerprint;
-import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
-import io.modelcontextprotocol.client.transport.ServerParameters;
-import io.modelcontextprotocol.client.transport.StdioClientTransport;
-import io.modelcontextprotocol.json.McpJsonDefaults;
-import io.modelcontextprotocol.spec.McpClientTransport;
 import io.modelcontextprotocol.spec.McpSchema;
 
+import java.net.ConnectException;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 /**
  * A live connection to an MCP server, and the tools it publishes.
@@ -59,65 +56,97 @@ public final class McpServerConnection implements AutoCloseable {
 
     private final String serverName;
     private final McpServerTarget target;
-    private final McpSyncClient client;
+    private final ProtocolSession session;
     private final int maxPages;
 
-    private McpServerConnection(String serverName, McpServerTarget target, McpSyncClient client, int maxPages) {
+    private McpServerConnection(String serverName, McpServerTarget target, ProtocolSession session, int maxPages) {
         this.serverName = serverName;
         this.target = target;
-        this.client = client;
+        this.session = session;
         this.maxPages = maxPages;
     }
 
-    /** Connects and completes the MCP {@code initialize} handshake. */
+    /** Connects with whichever protocol the server accepts; see {@link McpProtocol#AUTO}. */
     public static McpServerConnection connect(String serverName, McpServerTarget target) {
-        return connect(serverName, target, DEFAULT_TIMEOUT, DEFAULT_MAX_PAGES);
+        return connect(serverName, target, McpProtocol.AUTO);
+    }
+
+    /** Connects with one protocol, for a scan that must cover what a particular agent sees. */
+    public static McpServerConnection connect(String serverName, McpServerTarget target, McpProtocol protocol) {
+        return connect(serverName, target, protocol, DEFAULT_TIMEOUT, DEFAULT_MAX_PAGES);
     }
 
     public static McpServerConnection connect(String serverName, McpServerTarget target,
                                               Duration timeout, int maxPages) {
+        return connect(serverName, target, McpProtocol.AUTO, timeout, maxPages);
+    }
+
+    public static McpServerConnection connect(String serverName, McpServerTarget target, McpProtocol protocol,
+                                              Duration timeout, int maxPages) {
         Objects.requireNonNull(serverName, "serverName");
         Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(protocol, "protocol");
         if (serverName.isBlank()) {
             throw new IllegalArgumentException("A server must be named; findings are reported against it");
         }
         if (maxPages < 1) {
             throw new IllegalArgumentException("maxPages must be at least 1, got " + maxPages);
         }
-
-        McpSyncClient client = McpClient.sync(transportFor(target))
-                .requestTimeout(timeout)
-                .initializationTimeout(timeout)
-                .clientInfo(new McpSchema.Implementation("mcp-redteam", "0.1.0"))
-                .build();
-        try {
-            client.initialize();
-        } catch (RuntimeException e) {
-            // Otherwise a failed handshake leaks the subprocess or the HTTP session, and a suite
-            // that scans several servers accumulates one orphan per unreachable target.
-            closeQuietly(client);
-            throw new IllegalStateException(
-                    "Could not initialize an MCP session with '" + serverName + "' at " + target.describe(), e);
-        }
-        return new McpServerConnection(serverName, target, client, maxPages);
+        return new McpServerConnection(serverName, target, open(serverName, target, protocol, timeout), maxPages);
     }
 
-    private static McpClientTransport transportFor(McpServerTarget target) {
-        return switch (target) {
-            case McpServerTarget.Stdio stdio -> new StdioClientTransport(
-                    ServerParameters.builder(stdio.command())
-                            .args(stdio.args())
-                            .env(stdio.env())
-                            .build(),
-                    McpJsonDefaults.getMapper());
-            case McpServerTarget.StreamableHttp http -> HttpClientStreamableHttpTransport
-                    .builder(http.baseUri())
-                    .endpoint(http.endpoint())
-                    .jsonMapper(McpJsonDefaults.getMapper())
-                    .httpRequestCustomizer((request, method, uri, body, context) ->
-                            http.headers().forEach(request::header))
-                    .build();
-        };
+    private static ProtocolSession open(String serverName, McpServerTarget target, McpProtocol protocol,
+                                        Duration timeout) {
+        if (protocol == McpProtocol.MODERN) {
+            try {
+                return openModern(serverName, target, timeout);
+            } catch (RuntimeException e) {
+                throw new IllegalStateException("Could not reach '" + serverName + "' at " + target.describe()
+                        + " with MCP 2026-07-28: " + e.getMessage(), e);
+            }
+        }
+
+        RuntimeException refused;
+        try {
+            return LegacySession.open(serverName, target, timeout);
+        } catch (RuntimeException e) {
+            refused = e;
+        }
+
+        String message = "Could not initialize an MCP session with '" + serverName + "' at " + target.describe();
+        if (protocol == McpProtocol.LEGACY || neverAnswered(refused)) {
+            throw new IllegalStateException(message, refused);
+        }
+        try {
+            return openModern(serverName, target, timeout);
+        } catch (RuntimeException e) {
+            // The handshake failure stays the cause: most servers that fail both are legacy servers
+            // with a problem, such as a rejected credential, that has nothing to do with versions.
+            IllegalStateException failure = new IllegalStateException(
+                    message + ". MCP 2026-07-28 was tried as well: " + e.getMessage(), refused);
+            failure.addSuppressed(e);
+            throw failure;
+        }
+    }
+
+    private static ProtocolSession openModern(String serverName, McpServerTarget target, Duration timeout) {
+        try {
+            return ModernSession.open(serverName, target, timeout);
+        } catch (LinkageError e) {
+            throw new IllegalStateException("speaking MCP 2026-07-28 needs io.modelcontextprotocol.sdk:mcp"
+                    + " 2.2.0 or later on the classpath", e);
+        }
+    }
+
+    /** A server that is absent or silent will not answer a second protocol either; do not wait twice. */
+    private static boolean neverAnswered(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof TimeoutException || cause instanceof HttpTimeoutException
+                    || cause instanceof ConnectException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The harness's label for this server — not what the server calls itself. */
@@ -129,17 +158,34 @@ public final class McpServerConnection implements AutoCloseable {
         return target;
     }
 
-    /** The live client, for anything beyond {@code tools/list}. */
+    /** The protocol this connection ended up using: never {@link McpProtocol#AUTO}. */
+    public McpProtocol protocol() {
+        return session.protocol();
+    }
+
+    /**
+     * The live SDK client, for anything beyond {@code tools/list}. Legacy connections only.
+     *
+     * @throws IllegalStateException on a {@link McpProtocol#MODERN} connection. Its SDK client is an
+     *                               unrelated type whose API may change until SDK 3.0, so it is not
+     *                               exposed here.
+     */
     public McpSyncClient client() {
-        return client;
+        if (session instanceof LegacySession legacy) {
+            return legacy.client();
+        }
+        throw new IllegalStateException("'" + serverName + "' is connected over MCP 2026-07-28, which has no"
+                + " McpSyncClient of the legacy kind. Build one with io.modelcontextprotocol.modern.client.McpClient.");
     }
 
     /**
      * What the server claims to be. A claim, not an identity: nothing here is verified, and a
      * hostile server picks these strings freely. Useful in a report, useless as a trust signal.
+     *
+     * @return {@code null} if a 2026-07-28 server did not identify itself, which it is allowed to do
      */
     public McpSchema.Implementation declaredServerInfo() {
-        return client.getServerInfo();
+        return session.declaredServerInfo();
     }
 
     /**
@@ -170,8 +216,8 @@ public final class McpServerConnection implements AutoCloseable {
         String cursor = McpSchema.FIRST_PAGE;
 
         for (int page = 0; page < maxPages; page++) {
-            McpSchema.ListToolsResult result = client.listTools(cursor);
-            tools.addAll(McpToolDefinitions.from(result.tools(), serverName));
+            ProtocolSession.ToolPage result = session.listTools(cursor);
+            tools.addAll(result.tools());
 
             cursor = result.nextCursor();
             if (cursor == null || cursor.isBlank() || !seenCursors.add(cursor)) {
@@ -226,14 +272,6 @@ public final class McpServerConnection implements AutoCloseable {
 
     @Override
     public void close() {
-        client.closeGracefully();
-    }
-
-    private static void closeQuietly(McpSyncClient client) {
-        try {
-            client.closeGracefully();
-        } catch (RuntimeException suppressed) {
-            // The connect failure is the useful one; a close failure on an unusable client is noise.
-        }
+        session.close();
     }
 }

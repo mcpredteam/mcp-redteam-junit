@@ -69,7 +69,7 @@ public final class McpToolDefinitions {
         return Map.copyOf(declared);
     }
 
-    private static void putIfDeclared(Map<String, Object> target, String key, Object value) {
+    static void putIfDeclared(Map<String, Object> target, String key, Object value) {
         if (value != null) {
             target.put(key, value);
         }

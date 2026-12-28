@@ -61,7 +61,7 @@
           the consumer's MCP client dragged in, and a protocol mismatch would surface as a
           fixture that mysteriously publishes no tools.
         -->
-        <mcp-sdk.version>2.0.0</mcp-sdk.version>
+        <mcp-sdk.version>2.2.1</mcp-sdk.version>
         <!--
           Test scope only, in mcp-redteam-mcp, to stand up a Streamable HTTP MCP server locally.
           The SDK's HTTP server transports are servlet-based, so proving the Streamable HTTP
