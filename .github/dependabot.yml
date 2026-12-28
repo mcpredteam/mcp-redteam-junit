@@ -29,9 +29,9 @@ updates:
     commit-message:
       prefix: Update
     ignore:
-      # JUnit 5 is the baseline on purpose: consumers inherit it. CI tests JUnit 6 separately.
+      # Raised by hand only. Consumers inherit the JUnit API, and a newer one than the engine they
+      # pin stops their tests from starting. CI tests JUnit 6 separately.
       - dependency-name: "org.junit*"
-        update-types: ["version-update:semver-major"]
     groups:
       maven:
         patterns:
