@@ -97,7 +97,8 @@ final class HtmlFormat {
         detail(html, "Started", TIMESTAMP.format(report.startedAt()));
         detail(html, "Duration", String.format(Locale.ROOT, "%.3f s", report.duration().toMillis() / 1000.0));
         detail(html, "Producer", BuildInfo.NAME + " " + BuildInfo.version());
-        detail(html, "Taxonomy", ThreatType.TAXONOMY + " " + ThreatType.TAXONOMY_VERSION);
+        detail(html, "Taxonomy", ThreatType.TAXONOMY + " " + ThreatType.TAXONOMY_VERSION + "; "
+                + ThreatType.AGENTIC_TAXONOMY + " " + ThreatType.AGENTIC_TAXONOMY_VERSION);
         html.append("</dl>\n</section>\n");
 
         html.append("<main>\n");
@@ -121,6 +122,8 @@ final class HtmlFormat {
                 .append("</h2>\n")
                 .append("<p class=\"owasp\">")
                 .append(text(finding.threatType().owaspId() + " " + finding.threatType().owaspTitle()))
+                .append(finding.threatType() == ThreatType.INCONCLUSIVE_RUN ? ""
+                        : text(" · " + finding.threatType().agenticId() + " " + finding.threatType().agenticTitle()))
                 .append(" · confidence ").append(finding.confidence().name())
                 .append("</p>\n<dl>\n");
 

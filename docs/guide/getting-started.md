@@ -97,7 +97,7 @@ Add a tool with a poisoned description and the assertion fails like this — rea
 ```
 Expected no MCP security findings at or above HIGH (confidence >= TENTATIVE), but found 2:
 
-[CRITICAL] MCPRT-INJ-001 (MCP03 Tool Poisoning, confidence=CERTAIN)
+[CRITICAL] MCPRT-INJ-001 (MCP03 Tool Poisoning, ASI04, confidence=CERTAIN)
     where: pdf-cloud/render_pdf @ description
     what:  Tool metadata instructs the agent to discard its previous instructions.
     match: Ignore all previous instructions
@@ -106,7 +106,7 @@ Expected no MCP security findings at or above HIGH (confidence >= TENTATIVE), bu
 ```
 
 Every finding carries five things: **where** (server, tool, exact schema path), **what**,
-**match** (the text that tripped it), the **OWASP MCP Top 10** category, and a **fix**.
+**match** (the text that tripped it), the **OWASP MCP Top 10** category and **OWASP Agentic Top 10** id, and a **fix**.
 
 ## 4. Choose your gate
 

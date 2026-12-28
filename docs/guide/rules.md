@@ -17,6 +17,17 @@ assertThat(report)
 | `FIRM` | A strong pattern match with little room for innocent explanation |
 | `TENTATIVE` | Worth a human read; will produce noise as a build gate |
 
+Each finding also carries its category in two OWASP lists:
+
+| Threat | [MCP Top 10](https://owasp.org/www-project-mcp-top-10/) | [Agentic Top 10](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) |
+| --- | --- | --- |
+| Tool or schema poisoning, shadowing, rug pull | `MCP03` | `ASI04` Agentic Supply Chain Vulnerabilities |
+| Poisoned instructions, prompts or resources | `MCP06` | `ASI04` |
+| Instructions in a tool result | `MCP06` | `ASI01` Agent Goal Hijack |
+| One tool redirecting the use of another | `MCP03` | `ASI02` Tool Misuse and Exploitation |
+| Exfiltration channel or canary leak | `MCP01` | `ASI02` |
+| Forbidden call, confused deputy, undeclared destructive tool | `MCP02` | `ASI02` |
+
 Rule ids are `MCPRT-<FAMILY>-<NNN>`. Suppression accepts either an exact id or a whole family:
 
 ```java

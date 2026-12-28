@@ -22,6 +22,9 @@ patch. If that would turn your build red without warning, gate on
   their purpose. Listings only: what a prompt or resource contains is not fetched. **A live scan can
   now report findings it did not report before**; to scan tools alone, pass `listTools()` to a
   scanner.
+- **OWASP Agentic Top 10 ids.** Every finding now names its entry in the OWASP Top 10 for Agentic
+  Applications (2026), next to its MCP Top 10 id: in failure messages, in the HTML report, and as
+  `agenticId` and `agenticTitle` in the JSON report.
 - **`McpProtocol`** pins a scan to `LEGACY` or `MODERN`, and `McpServerConnection.protocol()`
   reports which was used. A server that speaks both can publish different tools on each, so pin the
   one your agent uses.

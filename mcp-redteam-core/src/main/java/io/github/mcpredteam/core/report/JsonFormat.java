@@ -18,6 +18,7 @@ import java.util.Map;
  *   "reportType": "scan",
  *   "producer":  { "name": "mcp-redteam", "version": "0.1.0" },
  *   "taxonomy":  { "name": "OWASP MCP Top 10", "version": "0.1 (2025)", "url": "..." },
+ *   "agenticTaxonomy": { "name": "OWASP Top 10 for Agentic Applications", "version": "2026", "url": "..." },
  *   "scan":      { "startedAt": "...", "finishedAt": "...", "durationMillis": 12, "toolsScanned": 3,
  *                  "contextItemsScanned": 2 },
  *   "summary":   { "findings": 2, "highestSeverity": "CRITICAL", "countsBySeverity": { ... } },
@@ -64,6 +65,12 @@ final class JsonFormat {
                 .field("url", ThreatType.TAXONOMY_URL)
                 .endObject();
 
+        json.startObject("agenticTaxonomy")
+                .field("name", ThreatType.AGENTIC_TAXONOMY)
+                .field("version", ThreatType.AGENTIC_TAXONOMY_VERSION)
+                .field("url", ThreatType.AGENTIC_TAXONOMY_URL)
+                .endObject();
+
         json.startObject("scan")
                 .field("startedAt", String.valueOf(report.startedAt()))
                 .field("finishedAt", String.valueOf(report.finishedAt()))
@@ -101,6 +108,8 @@ final class JsonFormat {
                 .field("threatType", finding.threatType())
                 .field("owaspId", finding.threatType().owaspId())
                 .field("owaspTitle", finding.threatType().owaspTitle())
+                .field("agenticId", finding.threatType().agenticId())
+                .field("agenticTitle", finding.threatType().agenticTitle())
                 .field("severity", finding.severity())
                 .field("confidence", finding.confidence())
                 .field("target", finding.target())

@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ThreatTypeTest {
@@ -22,6 +23,20 @@ class ThreatTypeTest {
             "MCP08", "Lack of Audit and Telemetry",
             "MCP09", "Shadow MCP Servers",
             "MCP10", "Context Injection & Over-Sharing");
+
+    /** Copied from the entry pages at genai.owasp.org/agentic-applications-2026. */
+    private static final Map<String, String> AGENTIC = Map.of(
+            "ASI01", "Agent Goal Hijack",
+            "ASI02", "Tool Misuse and Exploitation",
+            "ASI03", "Identity and Privilege Abuse",
+            "ASI04", "Agentic Supply Chain Vulnerabilities");
+
+    @ParameterizedTest
+    @EnumSource(value = ThreatType.class, mode = EnumSource.Mode.EXCLUDE, names = "INCONCLUSIVE_RUN")
+    @DisplayName("every threat carries OWASP's title for its agentic id too")
+    void agenticIdAndTitleAgreeWithOwasp(ThreatType type) {
+        assertEquals(AGENTIC.get(type.agenticId()), type.agenticTitle(), type + " cites " + type.agenticId());
+    }
 
     @ParameterizedTest
     @EnumSource(value = ThreatType.class, mode = EnumSource.Mode.EXCLUDE, names = "INCONCLUSIVE_RUN")

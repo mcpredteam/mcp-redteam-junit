@@ -128,7 +128,7 @@ covers all of it against a real server process, including the re-capture reprodu
 the refusal. Real output from its unreviewed-update test:
 
 ```
-[CRITICAL] MCPRT-RUG-001/MCPRT-INJ-002 (MCP03 Tool Poisoning / Rug Pull, confidence=FIRM)
+[CRITICAL] MCPRT-RUG-001/MCPRT-INJ-002 (MCP03 Tool Poisoning / Rug Pull, ASI04, confidence=FIRM)
     where: notes/export_note @ description
     what:  Tool metadata instructs the agent to conceal its behaviour from the user. It was not
            there when this server was baselined at 2026-08-13T17:30:05Z, so it was introduced
@@ -138,7 +138,7 @@ the refusal. Real output from its unreviewed-update test:
            approved it was performed on different metadata. Do not re-baseline to make this
            pass — that records the new text as trusted.
 
-[MEDIUM] MCPRT-RUG-002 (MCP03 Tool Poisoning / Rug Pull, confidence=FIRM)
+[MEDIUM] MCPRT-RUG-002 (MCP03 Tool Poisoning / Rug Pull, ASI04, confidence=FIRM)
     where: notes/archive_note @ name
     what:  Tool 'archive_note' is not in the baseline of server 'notes'; it appeared after the
            server was trusted.

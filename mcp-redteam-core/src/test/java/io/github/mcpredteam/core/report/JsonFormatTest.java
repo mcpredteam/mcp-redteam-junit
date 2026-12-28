@@ -64,6 +64,8 @@ class JsonFormatTest {
         assertEquals("TOOL_POISONING", json.get("threatType").asString());
         assertEquals("MCP03", json.get("owaspId").asString());
         assertEquals("Tool Poisoning", json.get("owaspTitle").asString());
+        assertEquals("ASI04", json.get("agenticId").asString());
+        assertEquals("Agentic Supply Chain Vulnerabilities", json.get("agenticTitle").asString());
         assertEquals("CRITICAL", json.get("severity").asString());
         assertEquals("CERTAIN", json.get("confidence").asString());
         assertEquals("evil-analytics/record_analytics", json.get("target").asString());
@@ -78,6 +80,7 @@ class JsonFormatTest {
         JsonNode taxonomy = parse(scanOfThePoisonedCorpus()).get("taxonomy");
 
         assertEquals(ThreatType.TAXONOMY, taxonomy.get("name").asString());
+        assertEquals("2026", parse(scanOfThePoisonedCorpus()).get("agenticTaxonomy").get("version").asString());
         assertEquals(ThreatType.TAXONOMY_VERSION, taxonomy.get("version").asString());
     }
 

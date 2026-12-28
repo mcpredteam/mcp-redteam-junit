@@ -66,6 +66,7 @@ final class JUnitXmlFormat {
         xml.append("  <properties>\n");
         property(xml, "producer", BuildInfo.NAME + " " + BuildInfo.version());
         property(xml, "taxonomy", ThreatType.TAXONOMY + " " + ThreatType.TAXONOMY_VERSION);
+        property(xml, "agenticTaxonomy", ThreatType.AGENTIC_TAXONOMY + " " + ThreatType.AGENTIC_TAXONOMY_VERSION);
         property(xml, "toolsScanned", String.valueOf(report.toolsScanned()));
         property(xml, "contextItemsScanned", String.valueOf(report.contextItemsScanned()));
         xml.append("  </properties>\n");
