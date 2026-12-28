@@ -31,7 +31,8 @@ Reports.json(report.filteredTo(Severity.HIGH, Confidence.FIRM)).writeTo(path);
 ## JSON is canonical
 
 It carries every field of every finding, including structured evidence, plus the ruleset version
-that produced it and the version of the OWASP taxonomy its category ids are read against.
+that produced it and the versions of the two OWASP lists its category ids are read against
+(`owaspId` for the MCP Top 10, `agenticId` for the Agentic Top 10).
 
 That last part matters more than it looks. The MCP Top 10 is still in beta and is expected to
 renumber; a stored report recording only `MCP03` would quietly change meaning later. One line now

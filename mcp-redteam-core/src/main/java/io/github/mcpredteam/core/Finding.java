@@ -49,6 +49,7 @@ public record Finding(
                 .append('[').append(severity).append("] ")
                 .append(ruleId).append(' ')
                 .append('(').append(threatType.owaspId()).append(' ').append(threatType.owaspTitle()).append(", ")
+                .append(threatType == ThreatType.INCONCLUSIVE_RUN ? "" : threatType.agenticId() + ", ")
                 .append("confidence=").append(confidence).append(")")
                 .append(System.lineSeparator())
                 .append("    where: ").append(target);

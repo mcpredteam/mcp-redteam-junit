@@ -6,6 +6,9 @@ source rather than taking a rule's word for it.
 
 ## Threat taxonomy
 
+- **OWASP Top 10 for Agentic Applications (2026)** —
+  https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  The source of the `ASI` ids on findings.
 - **OWASP MCP Top 10** — https://owasp.org/www-project-mcp-top-10/
 
   The taxonomy this project uses. `ThreatType` maps onto these ids and carries one on every

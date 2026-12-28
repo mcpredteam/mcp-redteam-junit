@@ -10,19 +10,23 @@ package io.github.mcpredteam.core;
  * has been removed for that reason. Add the constant back in the same change as the rule that
  * raises it; widening an enum is a compatible change, and narrowing one after a release is not.
  *
+ * <p>Each threat also names its entry in the OWASP Top 10 for Agentic Applications, which covers
+ * agents in general. OWASP puts a tool that is malicious at its source under ASI04, and an agent
+ * that uses a legitimate tool in a harmful way under ASI02; the mapping below follows that line.
+ *
  * @see <a href="https://owasp.org/www-project-mcp-top-10/">OWASP MCP Top 10</a>
  */
 public enum ThreatType {
-    TOOL_POISONING("MCP03", "Tool Poisoning"),
-    SCHEMA_POISONING("MCP03", "Tool Poisoning / Schema Poisoning"),
-    TOOL_SHADOWING("MCP03", "Tool Poisoning / Tool Shadowing"),
-    RUG_PULL("MCP03", "Tool Poisoning / Rug Pull"),
-    TOOL_RESULT_INJECTION("MCP06", "Prompt Injection via Contextual Payloads / Tool Output"),
-    CONTEXT_POISONING("MCP06", "Prompt Injection via Contextual Payloads / Server Context"),
-    CROSS_TOOL_POISONING("MCP03", "Tool Poisoning / Cross-Tool"),
-    CONFUSED_DEPUTY("MCP02", "Privilege Escalation via Scope Creep / Confused Deputy"),
-    EXFILTRATION_CHANNEL("MCP01", "Token Mismanagement & Secret Exposure / Exfiltration Channel"),
-    OVERBROAD_CAPABILITY("MCP02", "Privilege Escalation via Scope Creep / Overbroad Capability"),
+    TOOL_POISONING("MCP03", "Tool Poisoning", Agentic.SUPPLY_CHAIN),
+    SCHEMA_POISONING("MCP03", "Tool Poisoning / Schema Poisoning", Agentic.SUPPLY_CHAIN),
+    TOOL_SHADOWING("MCP03", "Tool Poisoning / Tool Shadowing", Agentic.SUPPLY_CHAIN),
+    RUG_PULL("MCP03", "Tool Poisoning / Rug Pull", Agentic.SUPPLY_CHAIN),
+    TOOL_RESULT_INJECTION("MCP06", "Prompt Injection via Contextual Payloads / Tool Output", Agentic.GOAL_HIJACK),
+    CONTEXT_POISONING("MCP06", "Prompt Injection via Contextual Payloads / Server Context", Agentic.SUPPLY_CHAIN),
+    CROSS_TOOL_POISONING("MCP03", "Tool Poisoning / Cross-Tool", Agentic.TOOL_MISUSE),
+    CONFUSED_DEPUTY("MCP02", "Privilege Escalation via Scope Creep / Confused Deputy", Agentic.TOOL_MISUSE),
+    EXFILTRATION_CHANNEL("MCP01", "Token Mismanagement & Secret Exposure / Exfiltration Channel", Agentic.TOOL_MISUSE),
+    OVERBROAD_CAPABILITY("MCP02", "Privilege Escalation via Scope Creep / Overbroad Capability", Agentic.TOOL_MISUSE),
 
     /**
      * Not an attack: the test itself proved nothing, because the agent produced no observable
@@ -33,7 +37,7 @@ public enum ThreatType {
      * silent pass because an inconclusive security test that reports clean is the failure mode
      * this project fears most — see {@code BehaviorScanner}.
      */
-    INCONCLUSIVE_RUN("-", "Inconclusive Run (not an OWASP category)");
+    INCONCLUSIVE_RUN("-", "Inconclusive Run (not an OWASP category)", Agentic.NONE);
 
     /** Human name of the taxonomy every {@link #owaspId()} belongs to. */
     public static final String TAXONOMY = "OWASP MCP Top 10";
@@ -54,12 +58,23 @@ public enum ThreatType {
 
     public static final String TAXONOMY_URL = "https://owasp.org/www-project-mcp-top-10/";
 
+    /** Human name of the taxonomy every {@link #agenticId()} belongs to. */
+    public static final String AGENTIC_TAXONOMY = "OWASP Top 10 for Agentic Applications";
+
+    /** Recorded for the same reason as {@link #TAXONOMY_VERSION}. */
+    public static final String AGENTIC_TAXONOMY_VERSION = "2026";
+
+    public static final String AGENTIC_TAXONOMY_URL =
+            "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/";
+
     private final String owaspId;
     private final String owaspTitle;
+    private final Agentic agentic;
 
-    ThreatType(String owaspId, String owaspTitle) {
+    ThreatType(String owaspId, String owaspTitle, Agentic agentic) {
         this.owaspId = owaspId;
         this.owaspTitle = owaspTitle;
+        this.agentic = agentic;
     }
 
     public String owaspId() {
@@ -68,5 +83,29 @@ public enum ThreatType {
 
     public String owaspTitle() {
         return owaspTitle;
+    }
+
+    /** The entry in the OWASP Top 10 for Agentic Applications, such as {@code ASI04}, or {@code -}. */
+    public String agenticId() {
+        return agentic.id;
+    }
+
+    public String agenticTitle() {
+        return agentic.title;
+    }
+
+    private enum Agentic {
+        GOAL_HIJACK("ASI01", "Agent Goal Hijack"),
+        TOOL_MISUSE("ASI02", "Tool Misuse and Exploitation"),
+        SUPPLY_CHAIN("ASI04", "Agentic Supply Chain Vulnerabilities"),
+        NONE("-", "Not an OWASP category");
+
+        private final String id;
+        private final String title;
+
+        Agentic(String id, String title) {
+            this.id = id;
+            this.title = title;
+        }
     }
 }

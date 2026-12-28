@@ -3,7 +3,8 @@
 ## Scope
 
 Attacks that exploit how agents discover, trust and use MCP tools. Taxonomy follows the
-OWASP MCP Top 10; `ThreatType` carries the OWASP id on every finding.
+OWASP MCP Top 10; `ThreatType` carries the OWASP id on every finding, and the matching id from the
+OWASP Top 10 for Agentic Applications (2026).
 
 Context: the [MCPTox benchmark](https://arxiv.org/abs/2508.14925) measured a **36.5% average
 attack success rate** across 20 agents against 45 real MCP servers and 353 tools. More capable
