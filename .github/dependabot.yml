@@ -18,7 +18,8 @@ updates:
         patterns:
           - "*"
 
-  # Maven, root reactor. Holds the junit-bom and plugin versions.
+  # Maven, root reactor. Every version lives in the root pom, and Dependabot follows its modules,
+  # so an entry per module only opens the same pull request several times.
   - package-ecosystem: maven
     directory: /
     schedule:
@@ -27,32 +28,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: Update
+    ignore:
+      # JUnit 5 is the baseline on purpose: consumers inherit it. CI tests JUnit 6 separately.
+      - dependency-name: "org.junit*"
+        update-types: ["version-update:semver-major"]
     groups:
-      junit:
+      maven:
         patterns:
-          - "org.junit*"
-
-  # mcp-redteam-core has zero dependencies and CONTRIBUTING.md says it stays that
-  # way. Watched anyway: if a PR ever adds one, Dependabot noticing it here is a
-  # second signal that the zero-dependency rule slipped.
-  - package-ecosystem: maven
-    directory: /mcp-redteam-core
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: Update
-
-  - package-ecosystem: maven
-    directory: /mcp-redteam-junit
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: Update
-    groups:
-      junit:
-        patterns:
-          - "org.junit*"
+          - "*"
