@@ -8,7 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public record ScanReport(Instant startedAt, Instant finishedAt, int toolsScanned, List<Finding> findings) {
+/**
+ * What a scan examined and what it found.
+ *
+ * @param contextItemsScanned how many {@link ContextItem}s were examined besides the tools
+ */
+public record ScanReport(Instant startedAt, Instant finishedAt, int toolsScanned, int contextItemsScanned,
+                         List<Finding> findings) {
 
     /**
      * Most severe first, then most confident, then alphabetically.
@@ -30,6 +36,22 @@ public record ScanReport(Instant startedAt, Instant finishedAt, int toolsScanned
 
     public ScanReport {
         findings = findings == null ? List.of() : List.copyOf(findings);
+    }
+
+    /** A scan of tools alone. */
+    public ScanReport(Instant startedAt, Instant finishedAt, int toolsScanned, List<Finding> findings) {
+        this(startedAt, finishedAt, toolsScanned, 0, findings);
+    }
+
+    /** Whether anything was examined; a report over nothing is not a clean one. */
+    public boolean examinedAnything() {
+        return toolsScanned > 0 || contextItemsScanned > 0;
+    }
+
+    /** The scope of the scan in words, such as {@code 3 tool(s) and 2 other item(s)}. */
+    public String scope() {
+        return toolsScanned + " tool(s)"
+                + (contextItemsScanned > 0 ? " and " + contextItemsScanned + " other item(s)" : "");
     }
 
     public static ScanReport empty() {
@@ -82,7 +104,7 @@ public record ScanReport(Instant startedAt, Instant finishedAt, int toolsScanned
      * that fewer tools were examined than really were.
      */
     public ScanReport filteredTo(Severity severityThreshold, Confidence confidenceThreshold) {
-        return new ScanReport(startedAt, finishedAt, toolsScanned,
+        return new ScanReport(startedAt, finishedAt, toolsScanned, contextItemsScanned,
                 findingsAtOrAbove(severityThreshold, confidenceThreshold));
     }
 
@@ -100,9 +122,9 @@ public record ScanReport(Instant startedAt, Instant finishedAt, int toolsScanned
 
     public String summary() {
         if (findings.isEmpty()) {
-            return "No findings across " + toolsScanned + " tool(s).";
+            return "No findings across " + scope() + ".";
         }
-        StringBuilder sb = new StringBuilder(findings.size() + " finding(s) across " + toolsScanned + " tool(s): ");
+        StringBuilder sb = new StringBuilder(findings.size() + " finding(s) across " + scope() + ": ");
         Map<Severity, Long> counts = countsBySeverity();
         List<String> parts = counts.entrySet().stream()
                 .sorted(Map.Entry.<Severity, Long>comparingByKey().reversed())

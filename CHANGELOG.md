@@ -16,12 +16,21 @@ patch. If that would turn your build red without warning, gate on
   `McpServerConnection` could not connect to a server that speaks only the new protocol. It now
   falls back to it when a server refuses the handshake, over HTTP and stdio, with no change to your
   tests. Needs MCP Java SDK 2.2 or later; older SDKs keep scanning older servers.
+- **Scan server instructions, prompts and resources.** `McpServerConnection.scan()` now reads them
+  as well as tools, because clients put them in front of the model too. Existing rule ids and
+  suppressions apply. Server instructions are judged more leniently, since directing the model is
+  their purpose. Listings only: what a prompt or resource contains is not fetched. **A live scan can
+  now report findings it did not report before**; to scan tools alone, pass `listTools()` to a
+  scanner.
 - **`McpProtocol`** pins a scan to `LEGACY` or `MODERN`, and `McpServerConnection.protocol()`
   reports which was used. A server that speaks both can publish different tools on each, so pin the
   one your agent uses.
 
 ### Changed
 
+- `ScanReport` has a new component, `contextItemsScanned`, which the JSON and JUnit XML reports also
+  carry. The old constructor still works; a record pattern over `ScanReport` needs the new component.
+- `captureBaseline()` also refuses a server whose instructions, prompts or resources fail the scan.
 - `McpServerConnection.client()` throws on a 2026-07-28 connection, and `declaredServerInfo()` may
   return `null` there, because that protocol makes the server's identity optional.
 

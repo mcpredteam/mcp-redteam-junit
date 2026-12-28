@@ -1,5 +1,6 @@
 package io.github.mcpredteam.core;
 
+import io.github.mcpredteam.core.rule.ContextInspector;
 import io.github.mcpredteam.core.rule.CredentialParameterRule;
 import io.github.mcpredteam.core.rule.DestructiveCapabilityRule;
 import io.github.mcpredteam.core.rule.EncodedPayloadRule;
@@ -61,12 +62,29 @@ public final class MetadataScanner implements McpSecurityScanner {
 
     @Override
     public ScanReport scan(List<ToolDefinition> tools) {
+        return scan(tools, List.of());
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Of the configured rules, only {@code MCPRT-INJ}, {@code -UNI}, {@code -ENC} and
+     * {@code -EXF} run over {@code context}; the others, and custom rules, are about tools. See
+     * {@link ContextInspector} for how server instructions are judged differently.
+     */
+    @Override
+    public ScanReport scan(List<ToolDefinition> tools, List<ContextItem> context) {
         Instant started = Instant.now();
         List<ToolDefinition> safeTools = tools == null ? List.of() : tools;
+        List<ContextItem> safeContext = context == null ? List.of() : context;
 
         Map<String, Finding> deduped = new LinkedHashMap<>();
         for (MetadataRule rule : rules) {
-            for (Finding finding : rule.apply(safeTools)) {
+            List<Finding> raised = new ArrayList<>(rule.apply(safeTools));
+            if (ContextInspector.supports(rule)) {
+                safeContext.forEach(item -> raised.addAll(ContextInspector.inspect(rule, item)));
+            }
+            for (Finding finding : raised) {
                 if (isSuppressed(finding.ruleId())) {
                     continue;
                 }
@@ -74,7 +92,8 @@ public final class MetadataScanner implements McpSecurityScanner {
             }
         }
 
-        return new ScanReport(started, Instant.now(), safeTools.size(), new ArrayList<>(deduped.values()));
+        return new ScanReport(started, Instant.now(), safeTools.size(), safeContext.size(),
+                new ArrayList<>(deduped.values()));
     }
 
     /**

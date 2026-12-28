@@ -18,7 +18,8 @@ import java.util.Map;
  *   "reportType": "scan",
  *   "producer":  { "name": "mcp-redteam", "version": "0.1.0" },
  *   "taxonomy":  { "name": "OWASP MCP Top 10", "version": "0.1 (2025)", "url": "..." },
- *   "scan":      { "startedAt": "...", "finishedAt": "...", "durationMillis": 12, "toolsScanned": 3 },
+ *   "scan":      { "startedAt": "...", "finishedAt": "...", "durationMillis": 12, "toolsScanned": 3,
+ *                  "contextItemsScanned": 2 },
  *   "summary":   { "findings": 2, "highestSeverity": "CRITICAL", "countsBySeverity": { ... } },
  *   "findings":  [ ... ]
  * }
@@ -68,6 +69,7 @@ final class JsonFormat {
                 .field("finishedAt", String.valueOf(report.finishedAt()))
                 .field("durationMillis", report.duration().toMillis())
                 .field("toolsScanned", report.toolsScanned())
+                .field("contextItemsScanned", report.contextItemsScanned())
                 .endObject();
 
         json.startObject("summary")

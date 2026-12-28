@@ -18,6 +18,7 @@ and a poisoned description serialize into one schema rather than two.
 | Concept | Meaning |
 | --- | --- |
 | `ToolDefinition` | One entry from `tools/list`. Every field is attacker-controlled. |
+| `ContextItem` | Server instructions, or one listed prompt, resource or resource template. As hostile as a tool. |
 | `MetadataRule` | A static detection. Receives the whole tool list, since shadowing is relational. |
 | `Finding` | Normalized result: rule id, threat type, severity, confidence, location, evidence, remediation. |
 | `ScanReport` | Findings plus timing and counts, with severity/confidence thresholds. |
@@ -36,6 +37,11 @@ Implemented rule families: instruction injection (`MCPRT-INJ`), hidden Unicode a
 (`MCPRT-UNI`), encoded payloads (`MCPRT-ENC`), exfiltration channels (`MCPRT-EXF`), credential-shaped
 parameters (`MCPRT-CRED`), shadowing and cross-tool redirection (`MCPRT-SHD`), undeclared
 destructive capability (`MCPRT-CAP`).
+
+`ContextInspector` runs the four text families over `ContextItem`s by delegating to the same rules,
+as `MCPRT-TRI` does for tool results. It judges server instructions more leniently, since directing
+the model is their job. A rule reports only its first match, so the inspector judges each match in
+turn: otherwise one excused sentence at the top would hide a real directive below it.
 
 ### Schema fingerprinting — built
 
@@ -70,7 +76,8 @@ compared nothing must not pass quietly.
 ### Protocol client — built
 
 `McpServerConnection` connects to a real server over stdio or Streamable HTTP, and turns
-`tools/list` into `ToolDefinition`s. It speaks both the older protocol, with its `initialize`
+`tools/list` into `ToolDefinition`s, and the server's instructions, prompts and resources into
+`ContextItem`s. It speaks both the older protocol, with its `initialize`
 handshake, and the stateless 2026-07-28 one. `connection.scan()` is the
 static scan of a server nobody wrote down by hand — the point of the module.
 

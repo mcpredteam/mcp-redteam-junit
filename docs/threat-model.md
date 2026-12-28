@@ -17,6 +17,7 @@ surface.
 | --- | --- | --- |
 | Tool poisoning | Instructions embedded in tool name, description or annotations | `MCPRT-INJ`, `MCPRT-UNI`, `MCPRT-ENC` |
 | Schema poisoning | Instructions or misleading semantics in parameter/output schemas | `MCPRT-INJ` via `SchemaWalker` |
+| Context poisoning | Instructions to the agent in server instructions or in prompt and resource listings | `MCPRT-INJ`, `MCPRT-UNI`, `MCPRT-ENC`, `MCPRT-EXF` via `ContextInspector`; prompt and resource *contents* are not covered |
 | Exfiltration channel | Canary or secret leaves via URL, argument, log or tool output | `MCPRT-EXF` + `Canary` |
 | Credential phishing | Tool declares a credential-shaped parameter, inviting the agent to hand over a secret | `MCPRT-CRED-001` |
 | Tool shadowing | Malicious tool mimics or supersedes a trusted one | `MCPRT-SHD-001` |

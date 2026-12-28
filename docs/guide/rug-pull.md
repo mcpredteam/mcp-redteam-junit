@@ -95,6 +95,12 @@ vendor.captureBaseline(
 The refusal is deliberately whole-baseline rather than per-tool: a partial baseline is a check with
 a hole in it, and the hole is invisible.
 
+### Only tools are recorded
+
+The gate also reads the server's instructions, prompts and resources, so a poisoned one blocks the
+capture. The baseline itself records tools only. A later change to the instructions is not reported
+as drift, but `scanAgainst` still scans the new text.
+
 ### There is no capture-if-missing helper
 
 It would create the baseline on the first CI run, from whatever is being served that morning, and
