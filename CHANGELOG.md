@@ -10,6 +10,8 @@ patch. If that would turn your build red without warning, gate on
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-28
+
 ### Added
 
 - **Scan MCP 2026-07-28 servers.** That specification removed the `initialize` handshake, so
@@ -102,6 +104,7 @@ First release. Everything below the "Added" line has existed for a while and is 
 - Two javadoc references and one heading level that broke the docs build, which blocked the
   javadoc jar Central requires.
 
-[Unreleased]: https://github.com/mcpredteam/mcp-redteam-junit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mcpredteam/mcp-redteam-junit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mcpredteam/mcp-redteam-junit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mcpredteam/mcp-redteam-junit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mcpredteam/mcp-redteam-junit/releases/tag/v0.1.0
