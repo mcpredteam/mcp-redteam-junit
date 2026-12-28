@@ -54,7 +54,7 @@ Requires **JDK 21+**, **JUnit 5**, and Maven or Gradle.
 <dependency>
     <groupId>io.github.mcpredteam</groupId>
     <artifactId>mcp-redteam-junit</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <scope>test</scope>
 </dependency>
 
@@ -280,7 +280,7 @@ them. Empty placeholder modules are structure pretending to be architecture.
 
 ## Versioning
 
-`0.2.0` is current; `0.1.0` was the first release. Before 1.0 the public API may break in a minor
+`0.3.0` is current; `0.1.0` was the first release. Before 1.0 the public API may break in a minor
 release. Detection
 rules are a different matter: a rule that starts catching something it used to miss is a fix, not
 a break, and will land in a patch. If that would turn your build red without warning, gate on
